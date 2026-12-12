@@ -1,145 +1,46 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Snake Game</title>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An accessible Snake game built with AI collaboration.">
+  <title>AI Collaboration Game | Devin Fisher</title><script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script><link rel="stylesheet" href="css/styles.css">
   <style>
-    body {
-      background: #111;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
-      color: white;
-      font-family: sans-serif;
-      flex-direction: column;
-    }
-    canvas {
-      background: #000;
-      border: 2px solid #fff;
-    }
-    h1 {
-      margin-bottom: 10px;
-    }
+    body{background:#f8f9fa;color:#212529;font-family:Arial,sans-serif} .game-wrap{max-width:760px;margin:3rem auto;padding:1rem}
+    .game-card{background:#fff;border:1px solid #ced4da;border-radius:12px;padding:1.5rem;box-shadow:0 4px 18px #21252918}
+    .game-head{background:#0085a1;color:#fff;padding:2rem;border-radius:10px;text-align:center} canvas{display:block;width:min(100%,400px);height:auto;aspect-ratio:1;margin:1.25rem auto;background:#102a2d;border:3px solid #00596d;border-radius:8px}
+    .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem}.controls button,.back-link{padding:.7rem 1rem;border:0;border-radius:6px;background:#00677d;color:#fff;font-size:1rem;cursor:pointer}.controls button:hover,.back-link:hover{background:#004d5e;color:#fff} button:focus-visible,a:focus-visible{outline:3px solid #f0b429;outline-offset:3px}
+    .status{text-align:center;font-weight:bold;min-height:1.5em} .help{line-height:1.6} .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
   </style>
 </head>
-<body>
-  <div class="subheader">
-    <a href="scratch.html">Scratch Page</a> |
-    <a href="index.html">Professional Page</a>
+<body><main class="game-wrap"><div class="game-card">
+  <header class="game-head"><h1>AI Collaboration: Snake</h1><p>Small interactive project, designed and built with help from generative AI.</p></header>
+  <p><a class="back-link" href="index.html">← Back to Devin’s portfolio</a></p>
+  <p id="status" class="status" role="status" aria-live="polite">Press Start to play. Use arrow keys or the buttons.</p>
+  <canvas id="game" width="400" height="400" role="img" aria-label="Snake game board. Use arrow keys or direction buttons to move."></canvas>
+  <div class="controls" aria-label="Game controls">
+    <button id="start" type="button">Start / Restart</button><button id="up" type="button" aria-label="Move up">↑ Up</button>
+    <button id="left" type="button" aria-label="Move left">← Left</button><button id="down" type="button" aria-label="Move down">↓ Down</button><button id="right" type="button" aria-label="Move right">→ Right</button>
+    <button id="slower" type="button">Slower</button><button id="faster" type="button">Faster</button>
   </div>
-  <h1>Snake Game</h1>
-  <canvas id="game" width="400" height="400"></canvas>
-  <p>
-    Arrow Keys = Move | R = Restart | + = Faster | - = Slower
-  </p>
-
-  <script>
-    const canvas = document.getElementById("game");
-    const ctx = canvas.getContext("2d");
-
-    const box = 20;
-    const rows = canvas.width / box;
-    const cols = canvas.height / box;
-
-    let snake = [{ x: 9 * box, y: 9 * box }];
-    let direction = "";
-    let food = {
-      x: Math.floor(Math.random() * rows) * box,
-      y: Math.floor(Math.random() * cols) * box
-    };
-
-    let gameOver = false;
-    let speed = 100; // milliseconds between frames (lower = faster)
-    let gameLoop;
-
-    function startGameLoop() {
-      clearInterval(gameLoop);
-      gameLoop = setInterval(draw, speed);
-    }
-
-    document.addEventListener("keydown", e => {
-      if (e.key === "ArrowLeft" && direction !== "RIGHT") direction = "LEFT";
-      else if (e.key === "ArrowUp" && direction !== "DOWN") direction = "UP";
-      else if (e.key === "ArrowRight" && direction !== "LEFT") direction = "RIGHT";
-      else if (e.key === "ArrowDown" && direction !== "UP") direction = "DOWN";
-      else if (gameOver && e.key.toLowerCase() === "r") location.reload();
-
-      // Speed controls
-      else if (e.key === "+" || e.key === "=") { // plus key
-        if (speed > 30) speed -= 10; // speed up but don't go too fast
-        startGameLoop();
-      }
-      else if (e.key === "-") { // minus key
-        if (speed < 300) speed += 10; // slow down but don't go too slow
-        startGameLoop();
-      }
-    });
-
-    function draw() {
-      if (gameOver) return;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // draw snake
-      snake.forEach((segment, i) => {
-        ctx.fillStyle = i === 0 ? "lime" : "white";
-        ctx.fillRect(segment.x, segment.y, box, box);
-      });
-
-      // draw food
-      ctx.fillStyle = "red";
-      ctx.fillRect(food.x, food.y, box, box);
-
-      // move snake
-      let head = { ...snake[0] };
-      if (direction === "LEFT") head.x -= box;
-      else if (direction === "RIGHT") head.x += box;
-      else if (direction === "UP") head.y -= box;
-      else if (direction === "DOWN") head.y += box;
-
-      // check for game over
-      if (
-        head.x < 0 || head.y < 0 ||
-        head.x >= canvas.width || head.y >= canvas.height ||
-        snake.slice(1).some(seg => seg.x === head.x && seg.y === head.y)
-      ) {
-        gameOver = true;
-        clearInterval(gameLoop);
-        ctx.fillStyle = "white";
-        ctx.font = "30px Arial";
-        ctx.fillText("Game Over", canvas.width / 2 - 80, canvas.height / 2);
-        ctx.font = "20px Arial";
-        ctx.fillText("Press R to Restart", canvas.width / 2 - 90, canvas.height / 2 + 40);
-        return;
-      }
-
-      // eat food
-      if (head.x === food.x && head.y === food.y) {
-        food = {
-          x: Math.floor(Math.random() * rows) * box,
-          y: Math.floor(Math.random() * cols) * box
-        };
-      } else {
-        snake.pop();
-      }
-
-      snake.unshift(head);
-    }
-
-    // Start the game loop
-    startGameLoop();
-  </script>
-</body>
-</html>
-
-
-    
-    
-    
-    
-    
-    
-    
-    
+  <p class="help"><strong>How to play:</strong> Guide the snake to the food and avoid the walls and your own tail. Keyboard users can use the arrow keys; all actions also have buttons. Speed can be adjusted at any time. Your score and game status are announced by the screen reader.</p>
+  <p id="score" class="status">Score: 0</p>
+</div></main>
+<footer class="border-top"><div class="container px-4 px-lg-5"><div class="row gx-4 gx-lg-5 justify-content-center"><div class="col-md-10 col-lg-8 col-xl-7"><ul class="list-inline text-center" aria-label="Social media"><li class="list-inline-item"><a href="https://www.instagram.com/dfishy_7/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)"><span class="fa-stack fa-lg" aria-hidden="true"><i class="fas fa-circle fa-stack-2x"></i><i class="fab fa-instagram fa-stack-1x fa-inverse"></i></span></a></li><li class="list-inline-item"><a href="https://www.facebook.com/devin.fisher.659353" target="_blank" rel="noopener noreferrer" aria-label="Facebook (opens in a new tab)"><span class="fa-stack fa-lg" aria-hidden="true"><i class="fas fa-circle fa-stack-2x"></i><i class="fab fa-facebook-f fa-stack-1x fa-inverse"></i></span></a></li><li class="list-inline-item"><a href="https://github.com/dfishy101" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)"><span class="fa-stack fa-lg" aria-hidden="true"><i class="fas fa-circle fa-stack-2x"></i><i class="fab fa-github fa-stack-1x fa-inverse"></i></span></a></li><li class="list-inline-item"><a href="https://www.linkedin.com/in/devinfisher13" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)"><span class="fa-stack fa-lg" aria-hidden="true"><i class="fas fa-circle fa-stack-2x"></i><i class="fab fa-linkedin-in fa-stack-1x fa-inverse"></i></span></a></li></ul><div class="small text-center text-muted fst-italic">Copyright &copy; Devin Fisher 2025</div></div></div></div></footer>
+<script>
+(() => {
+ const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),status=document.querySelector('#status'),scoreLabel=document.querySelector('#score'),unit=20;
+ let snake,food,direction,timer=null,speed=160,score=0,running=false;
+ function reset(){clearInterval(timer);snake=[{x:200,y:200}];food={x:100,y:100};direction='';score=0;running=true;scoreLabel.textContent='Score: 0';status.textContent='Game started. Use arrow keys or direction buttons.';draw();timer=setInterval(step,speed)}
+ function draw(){ctx.fillStyle='#102a2d';ctx.fillRect(0,0,400,400);ctx.fillStyle='#ffd166';ctx.fillRect(food.x,food.y,unit,unit);snake.forEach((s,i)=>{ctx.fillStyle=i?'#69c8a5':'#b6f2d5';ctx.fillRect(s.x+1,s.y+1,unit-2,unit-2)})}
+ function step(){if(!running||!direction)return;const h={...snake[0]};if(direction==='left')h.x-=unit;if(direction==='right')h.x+=unit;if(direction==='up')h.y-=unit;if(direction==='down')h.y+=unit;
+ if(h.x<0||h.y<0||h.x>=400||h.y>=400||snake.some(s=>s.x===h.x&&s.y===h.y)){running=false;clearInterval(timer);status.textContent=`Game over. Final score: ${score}. Press Start or Enter to play again.`;return}
+ snake.unshift(h);if(h.x===food.x&&h.y===food.y){score++;scoreLabel.textContent=`Score: ${score}`;let spot;do{spot={x:Math.floor(Math.random()*20)*unit,y:Math.floor(Math.random()*20)*unit}}while(snake.some(s=>s.x===spot.x&&s.y===spot.y));food=spot;status.textContent=`Food collected. Score: ${score}.`}else snake.pop();draw()}
+ function turn(next){const opposite={left:'right',right:'left',up:'down',down:'up'};if(direction!==opposite[next])direction=next;if(!running)reset();}
+ document.addEventListener('keydown',e=>{const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};if(keys[e.key]){e.preventDefault();turn(keys[e.key])}else if(e.key==='Enter'&&!running)reset()});
+ Object.entries({left:'left',right:'right',up:'up',down:'down'}).forEach(([id,d])=>document.querySelector('#'+id).addEventListener('click',()=>turn(d)));
+ document.querySelector('#start').addEventListener('click',reset);
+ function changeSpeed(delta){speed=Math.max(70,Math.min(350,speed+delta));if(running){clearInterval(timer);timer=setInterval(step,speed)}status.textContent=`Speed adjusted. ${speed<160?'Fast':'Slow'} pace.`}
+ document.querySelector('#faster').addEventListener('click',()=>changeSpeed(-20));document.querySelector('#slower').addEventListener('click',()=>changeSpeed(20));draw();
+})();
+</script></body></html>

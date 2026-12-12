@@ -104,6 +104,22 @@ body {
   -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 }
 
+/* Accessibility: visible keyboard focus, skip navigation, and readable contrast. */
+:focus-visible { outline: 3px solid #b45309; outline-offset: 3px; }
+.skip-link { position: absolute; top: -5rem; left: 1rem; z-index: 2000; padding: .75rem 1rem; background: #fff; color: #111; }
+.skip-link:focus { top: 1rem; }
+main { scroll-margin-top: 1rem; }
+/* Keep interactive text readable against the theme's teal and image headers. */
+#mainNav .navbar-nav > li.nav-item > a.nav-link { color: #212529; }
+@media (min-width: 992px) {
+  #mainNav:not(.is-fixed) .navbar-nav > li.nav-item > a.nav-link,
+  #mainNav:not(.is-fixed) .navbar-brand { color: #fff; text-shadow: 0 1px 4px #000, 0 0 2px #000; }
+  #mainNav:not(.is-fixed) .navbar-nav > li.nav-item > a.nav-link:hover,
+  #mainNav:not(.is-fixed) .navbar-nav > li.nav-item > a.nav-link:focus-visible { color: #fff; }
+}
+header.masthead:before { opacity: .68; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
 hr {
   margin: 1rem 0;
   color: inherit;
